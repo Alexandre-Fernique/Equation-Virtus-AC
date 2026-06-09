@@ -1,0 +1,218 @@
+"""Climate platform for Equation Virtus AC."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.climate import ClimateEntity, ClimateEntityFeature
+from homeassistant.components.climate.const import HVACMode
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from . import EquationVirtusConfigEntry
+from .api import (
+    EnkiDevice,
+    parse_fan_speed,
+    parse_horizontal_swing,
+    parse_operating_mode,
+    parse_power,
+    parse_target_temperature,
+    parse_temperature,
+)
+from .const import DOMAIN, LOGGER
+from .coordinator import EquationVirtusCoordinator
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: EquationVirtusConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up climate entities."""
+    coordinator = entry.runtime_data.coordinator
+    entities = [
+        EquationVirtusClimate(coordinator, device_id)
+        for device_id in coordinator.data
+    ]
+    LOGGER.debug(
+        "Adding %s Equation Virtus climate entities: %s",
+        len(entities),
+        [entity.unique_id for entity in entities],
+    )
+    async_add_entities(entities)
+
+
+class EquationVirtusClimate(
+    CoordinatorEntity[EquationVirtusCoordinator], ClimateEntity
+):
+    """Equation Virtus AC climate entity."""
+
+    _attr_has_entity_name = True
+    _attr_name = None
+    _attr_entity_registry_enabled_default = True
+    _attr_available = True
+    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_min_temp = 16
+    _attr_max_temp = 30
+    _attr_target_temperature_step = 1
+    _attr_supported_features = (
+        ClimateEntityFeature.TARGET_TEMPERATURE
+        | ClimateEntityFeature.TURN_ON
+        | ClimateEntityFeature.TURN_OFF
+        | ClimateEntityFeature.FAN_MODE
+        | ClimateEntityFeature.SWING_MODE
+    )
+    _attr_hvac_modes = [
+        HVACMode.OFF,
+        HVACMode.COOL,
+        HVACMode.HEAT,
+        HVACMode.DRY,
+        HVACMode.FAN_ONLY,
+        HVACMode.AUTO,
+    ]
+    _attr_fan_modes = ["LOW", "MEDIUM", "HIGH", "AUTO"]
+    _attr_swing_modes = ["NIV_1", "NIV_2", "NIV_3", "NIV_4", "NIV_5"]
+
+    _hvac_to_enki = {
+        HVACMode.COOL: "COOL",
+        HVACMode.HEAT: "HEAT",
+        HVACMode.DRY: "DRY",
+        HVACMode.FAN_ONLY: "FAN",
+        HVACMode.AUTO: "AUTO",
+    }
+    _enki_to_hvac = {
+        "COOL": HVACMode.COOL,
+        "HEAT": HVACMode.HEAT,
+        "DRY": HVACMode.DRY,
+        "FAN": HVACMode.FAN_ONLY,
+        "FAN_ONLY": HVACMode.FAN_ONLY,
+        "AUTO": HVACMode.AUTO,
+    }
+
+    def __init__(
+        self, coordinator: EquationVirtusCoordinator, device_id: str
+    ) -> None:
+        """Initialize entity."""
+        super().__init__(coordinator)
+        self._device_id = device_id
+        device = self._device
+        self._attr_unique_id = f"{device.unique_id}_climate"
+
+    @property
+    def _device(self) -> EnkiDevice:
+        """Return current device data."""
+        return self.coordinator.data[self._device_id]
+
+    @property
+    def device_info(self) -> dict[str, Any]:
+        """Return device info."""
+        device = self._device
+        return {
+            "identifiers": {(DOMAIN, device.unique_id)},
+            "name": device.name,
+            "manufacturer": device.data.get("manufacturerId", "Equation"),
+            "model": device.data.get("modelNumber", "AD-WMACKC-U1"),
+            "sw_version": device.data.get("version"),
+        }
+
+    @property
+    def available(self) -> bool:
+        """Return whether entity is available."""
+        return True
+
+    @property
+    def assumed_state(self) -> bool:
+        """Return whether the state is assumed."""
+        return not bool(self._device.ac_state)
+
+    @property
+    def hvac_mode(self) -> HVACMode:
+        """Return current HVAC mode."""
+        is_on = parse_power(self._device)
+        if not is_on:
+            return HVACMode.OFF
+        operating_mode = parse_operating_mode(self._device)
+        return self._enki_to_hvac.get(operating_mode or "", HVACMode.COOL)
+
+    @property
+    def current_temperature(self) -> float | None:
+        """Return current temperature."""
+        return parse_temperature(self._device)
+
+    @property
+    def target_temperature(self) -> float | None:
+        """Return target temperature."""
+        return parse_target_temperature(self._device) or 24
+
+    @property
+    def fan_mode(self) -> str | None:
+        """Return fan mode."""
+        return parse_fan_speed(self._device)
+
+    @property
+    def swing_mode(self) -> str | None:
+        """Return horizontal swing mode."""
+        return parse_horizontal_swing(self._device)
+
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
+        """Set HVAC mode."""
+        if hvac_mode not in self.hvac_modes:
+            raise ValueError(f"Unsupported HVAC mode: {hvac_mode}")
+        try:
+            if hvac_mode == HVACMode.OFF:
+                await self.coordinator.api.set_power(self._device, False)
+            else:
+                await self.coordinator.api.set_operating_mode(
+                    self._device,
+                    self._hvac_to_enki[hvac_mode],
+                )
+                await self.coordinator.api.set_power(self._device, True)
+        except Exception:
+            LOGGER.exception("Failed to set Equation Virtus AC HVAC mode")
+            raise
+        await self.coordinator.async_request_refresh()
+
+    async def async_turn_on(self) -> None:
+        """Turn the AC on."""
+        await self.async_set_hvac_mode(HVACMode.COOL)
+
+    async def async_turn_off(self) -> None:
+        """Turn the AC off."""
+        await self.async_set_hvac_mode(HVACMode.OFF)
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Set target temperature."""
+        temperature = kwargs.get(ATTR_TEMPERATURE)
+        if temperature is None:
+            return
+        try:
+            await self.coordinator.api.set_temperature(self._device, float(temperature))
+        except Exception:
+            LOGGER.exception("Failed to set Equation Virtus AC temperature")
+            raise
+        await self.coordinator.async_request_refresh()
+
+    async def async_set_fan_mode(self, fan_mode: str) -> None:
+        """Set fan mode."""
+        if fan_mode not in self.fan_modes:
+            raise ValueError(f"Unsupported fan mode: {fan_mode}")
+        try:
+            await self.coordinator.api.set_fan_speed(self._device, fan_mode)
+        except Exception:
+            LOGGER.exception("Failed to set Equation Virtus AC fan mode")
+            raise
+        await self.coordinator.async_request_refresh()
+
+    async def async_set_swing_mode(self, swing_mode: str) -> None:
+        """Set horizontal swing mode."""
+        if swing_mode not in self.swing_modes:
+            raise ValueError(f"Unsupported swing mode: {swing_mode}")
+        try:
+            await self.coordinator.api.set_horizontal_swing(self._device, swing_mode)
+        except Exception:
+            LOGGER.exception("Failed to set Equation Virtus AC swing mode")
+            raise
+        await self.coordinator.async_request_refresh()

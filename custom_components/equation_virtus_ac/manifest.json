@@ -1,0 +1,12 @@
+{
+  "domain": "equation_virtus_ac",
+  "name": "Equation Virtus AC",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/local/equation-virtus-ac",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/local/equation-virtus-ac/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
