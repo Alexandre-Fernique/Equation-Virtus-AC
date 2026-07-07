@@ -124,10 +124,10 @@ def _format_vertical_swing(value: str | None) -> str | None:
         return None
     return {
         "AUTO": "auto",
-        "NIV_1": "very_low",
-        "NIV_2": "low",
-        "NIV_3": "high",
-        "NIV_4": "very_high",
+        "NIV_1": "very_high",
+        "NIV_2": "high",
+        "NIV_3": "low",
+        "NIV_4": "very_low",
     }.get(value)
 
 

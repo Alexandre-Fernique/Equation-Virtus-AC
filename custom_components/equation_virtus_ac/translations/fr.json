@@ -48,10 +48,25 @@
     },
     "select": {
       "horizontal_orientation": {
-        "name": "Orientation horizontale"
+        "name": "Orientation horizontale",
+        "state": {
+          "auto": "Auto",
+          "center": "Milieu",
+          "far_left": "Plus à gauche",
+          "left": "Gauche",
+          "right": "Droite",
+          "far_right": "Plus à droite"
+        }
       },
       "vertical_orientation": {
-        "name": "Orientation verticale"
+        "name": "Orientation verticale",
+        "state": {
+          "auto": "Auto",
+          "very_high": "Plus haut",
+          "high": "Haut",
+          "low": "Bas",
+          "very_low": "Plus bas"
+        }
       }
     },
     "sensor": {
@@ -102,10 +117,10 @@
         "name": "Orientation verticale",
         "state": {
           "auto": "Auto",
-          "very_low": "Plus bas",
-          "low": "Bas",
+          "very_high": "Plus haut",
           "high": "Haut",
-          "very_high": "Plus haut"
+          "low": "Bas",
+          "very_low": "Plus bas"
         }
       }
     },
