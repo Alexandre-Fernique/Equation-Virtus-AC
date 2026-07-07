@@ -26,6 +26,7 @@ from .api import (
     parse_power,
     parse_target_temperature,
     parse_temperature,
+    parse_vertical_swing,
 )
 from .const import DOMAIN, LOGGER
 from .coordinator import EquationVirtusCoordinator
@@ -57,6 +58,7 @@ class EquationVirtusClimate(
 
     _attr_has_entity_name = True
     _attr_name = None
+    _attr_translation_key = "ac"
     _attr_entity_registry_enabled_default = True
     _attr_available = True
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
@@ -69,6 +71,7 @@ class EquationVirtusClimate(
         | ClimateEntityFeature.TURN_OFF
         | ClimateEntityFeature.FAN_MODE
         | ClimateEntityFeature.SWING_MODE
+        | ClimateEntityFeature.SWING_HORIZONTAL_MODE
     )
     _attr_hvac_modes = [
         HVACMode.OFF,
@@ -79,7 +82,15 @@ class EquationVirtusClimate(
         HVACMode.AUTO,
     ]
     _attr_fan_modes = [FAN_LOW, FAN_MEDIUM, FAN_HIGH, FAN_AUTO]
-    _attr_swing_modes = ["NIV_1", "NIV_2", "NIV_3", "NIV_4", "NIV_5"]
+    _attr_swing_modes = ["auto", "very_low", "low", "high", "very_high"]
+    _attr_swing_horizontal_modes = [
+        "auto",
+        "center",
+        "far_left",
+        "left",
+        "right",
+        "far_right",
+    ]
 
     _hvac_to_enki = {
         HVACMode.COOL: "COOL",
@@ -107,6 +118,36 @@ class EquationVirtusClimate(
         FAN_MEDIUM: "MEDIUM",
         FAN_HIGH: "HIGH",
         FAN_AUTO: "AUTO",
+    }
+    _enki_to_ha_vertical_swing_mode = {
+        "AUTO": "auto",
+        "NIV_1": "very_low",
+        "NIV_2": "low",
+        "NIV_3": "high",
+        "NIV_4": "very_high",
+    }
+    _ha_to_enki_vertical_swing_mode = {
+        "auto": "AUTO",
+        "very_low": "NIV_1",
+        "low": "NIV_2",
+        "high": "NIV_3",
+        "very_high": "NIV_4",
+    }
+    _enki_to_ha_horizontal_swing_mode = {
+        "AUTO": "auto",
+        "NIV_1": "center",
+        "NIV_2": "far_left",
+        "NIV_3": "left",
+        "NIV_4": "right",
+        "NIV_5": "far_right",
+    }
+    _ha_to_enki_horizontal_swing_mode = {
+        "auto": "AUTO",
+        "center": "NIV_1",
+        "far_left": "NIV_2",
+        "left": "NIV_3",
+        "right": "NIV_4",
+        "far_right": "NIV_5",
     }
 
     def __init__(
@@ -174,8 +215,19 @@ class EquationVirtusClimate(
 
     @property
     def swing_mode(self) -> str | None:
+        """Return vertical swing mode."""
+        raw_mode = parse_vertical_swing(self._device)
+        if raw_mode is None:
+            return None
+        return self._enki_to_ha_vertical_swing_mode.get(raw_mode)
+
+    @property
+    def swing_horizontal_mode(self) -> str | None:
         """Return horizontal swing mode."""
-        return parse_horizontal_swing(self._device)
+        raw_mode = parse_horizontal_swing(self._device)
+        if raw_mode is None:
+            return None
+        return self._enki_to_ha_horizontal_swing_mode.get(raw_mode)
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set HVAC mode."""
@@ -228,12 +280,36 @@ class EquationVirtusClimate(
         await self.coordinator.async_request_refresh()
 
     async def async_set_swing_mode(self, swing_mode: str) -> None:
-        """Set horizontal swing mode."""
+        """Set vertical swing mode."""
         if swing_mode not in self.swing_modes:
             raise ValueError(f"Unsupported swing mode: {swing_mode}")
+        enki_swing_mode = self._ha_to_enki_vertical_swing_mode[swing_mode]
         try:
-            await self.coordinator.api.set_horizontal_swing(self._device, swing_mode)
+            await self.coordinator.api.set_vertical_swing(self._device, enki_swing_mode)
         except Exception:
             LOGGER.exception("Failed to set Equation Virtus AC swing mode")
+            raise
+        await self.coordinator.async_request_refresh()
+
+    async def async_set_swing_horizontal_mode(
+        self, swing_horizontal_mode: str
+    ) -> None:
+        """Set horizontal swing mode."""
+        if swing_horizontal_mode not in self.swing_horizontal_modes:
+            raise ValueError(
+                f"Unsupported horizontal swing mode: {swing_horizontal_mode}"
+            )
+        enki_horizontal_swing_mode = self._ha_to_enki_horizontal_swing_mode[
+            swing_horizontal_mode
+        ]
+        try:
+            await self.coordinator.api.set_horizontal_swing(
+                self._device,
+                enki_horizontal_swing_mode,
+            )
+        except Exception:
+            LOGGER.exception(
+                "Failed to set Equation Virtus AC horizontal swing mode"
+            )
             raise
         await self.coordinator.async_request_refresh()

@@ -1,7 +1,9 @@
 {
   "domain": "equation_virtus_ac",
   "name": "Equation Virtus AC",
-  "codeowners": ["@TitoTB"],
+  "codeowners": [
+    "@TitoTB"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/TitoTB/Equation-Virtus-AC",

@@ -62,25 +62,25 @@ SENSOR_DESCRIPTIONS: tuple[EquationVirtusSensorDescription, ...] = (
         key="operating_mode",
         translation_key="operating_mode",
         icon="mdi:air-conditioner",
-        value_fn=parse_operating_mode,
+        value_fn=lambda device: _format_operating_mode(parse_operating_mode(device)),
     ),
     EquationVirtusSensorDescription(
         key="fan_speed",
         translation_key="fan_speed",
         icon="mdi:fan",
-        value_fn=parse_fan_speed,
+        value_fn=lambda device: _format_fan_speed(parse_fan_speed(device)),
     ),
     EquationVirtusSensorDescription(
         key="horizontal_swing",
         translation_key="horizontal_orientation",
         icon="mdi:arrow-left-right",
-        value_fn=parse_horizontal_swing,
+        value_fn=lambda device: _format_horizontal_swing(parse_horizontal_swing(device)),
     ),
     EquationVirtusSensorDescription(
         key="vertical_swing",
         translation_key="vertical_orientation",
         icon="mdi:arrow-up-down",
-        value_fn=parse_vertical_swing,
+        value_fn=lambda device: _format_vertical_swing(parse_vertical_swing(device)),
     ),
 )
 
@@ -89,7 +89,60 @@ def _format_power(value: bool | None) -> str | None:
     """Format power state as a stable sensor value."""
     if value is None:
         return None
-    return "ON" if value else "OFF"
+    return "on" if value else "off"
+
+
+def _format_operating_mode(value: str | None) -> str | None:
+    """Map Enki operating mode to translation-friendly state."""
+    if value is None:
+        return None
+    return {
+        "COOL": "cool",
+        "HEAT": "heat",
+        "DRY": "dry",
+        "FAN": "fan_only",
+        "FAN_ONLY": "fan_only",
+        "AUTO": "auto",
+    }.get(value)
+
+
+def _format_fan_speed(value: str | None) -> str | None:
+    """Map Enki fan speed to translation-friendly state."""
+    if value is None:
+        return None
+    return {
+        "LOW": "low",
+        "MEDIUM": "medium",
+        "HIGH": "high",
+        "AUTO": "auto",
+    }.get(value)
+
+
+def _format_vertical_swing(value: str | None) -> str | None:
+    """Map Enki vertical swing to translation-friendly state."""
+    if value is None:
+        return None
+    return {
+        "AUTO": "auto",
+        "NIV_1": "very_low",
+        "NIV_2": "low",
+        "NIV_3": "high",
+        "NIV_4": "very_high",
+    }.get(value)
+
+
+def _format_horizontal_swing(value: str | None) -> str | None:
+    """Map Enki horizontal swing to translation-friendly state."""
+    if value is None:
+        return None
+    return {
+        "AUTO": "auto",
+        "NIV_1": "center",
+        "NIV_2": "far_left",
+        "NIV_3": "left",
+        "NIV_4": "right",
+        "NIV_5": "far_right",
+    }.get(value)
 
 
 async def async_setup_entry(

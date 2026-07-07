@@ -20,6 +20,32 @@
     }
   },
   "entity": {
+    "climate": {
+      "ac": {
+        "name": "Air conditioner",
+        "state_attributes": {
+          "swing_mode": {
+            "state": {
+              "auto": "Auto",
+              "very_low": "Very low",
+              "low": "Low",
+              "high": "High",
+              "very_high": "Very high"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Auto",
+              "center": "Center",
+              "far_left": "Far left",
+              "left": "Left",
+              "right": "Right",
+              "far_right": "Far right"
+            }
+          }
+        }
+      }
+    },
     "select": {
       "horizontal_orientation": {
         "name": "Horizontal orientation"
@@ -36,19 +62,51 @@
         "name": "Target temperature"
       },
       "power_state": {
-        "name": "Power state"
+        "name": "Power state",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "operating_mode": {
-        "name": "Operating mode"
+        "name": "Operating mode",
+        "state": {
+          "auto": "Auto",
+          "cool": "Cool",
+          "dry": "Dry",
+          "fan_only": "Fan only",
+          "heat": "Heat"
+        }
       },
       "fan_speed": {
-        "name": "Fan speed"
+        "name": "Fan speed",
+        "state": {
+          "auto": "Auto",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
       },
       "horizontal_orientation": {
-        "name": "Horizontal orientation"
+        "name": "Horizontal orientation",
+        "state": {
+          "auto": "Auto",
+          "center": "Center",
+          "far_left": "Far left",
+          "left": "Left",
+          "right": "Right",
+          "far_right": "Far right"
+        }
       },
       "vertical_orientation": {
-        "name": "Vertical orientation"
+        "name": "Vertical orientation",
+        "state": {
+          "auto": "Auto",
+          "very_low": "Very low",
+          "low": "Low",
+          "high": "High",
+          "very_high": "Very high"
+        }
       }
     },
     "switch": {

@@ -20,6 +20,32 @@
     }
   },
   "entity": {
+    "climate": {
+      "ac": {
+        "name": "Climatiseur",
+        "state_attributes": {
+          "swing_mode": {
+            "state": {
+              "auto": "Auto",
+              "very_low": "Plus bas",
+              "low": "Bas",
+              "high": "Haut",
+              "very_high": "Plus haut"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "Auto",
+              "center": "Milieu",
+              "far_left": "Plus à gauche",
+              "left": "Gauche",
+              "right": "Droite",
+              "far_right": "Plus à droite"
+            }
+          }
+        }
+      }
+    },
     "select": {
       "horizontal_orientation": {
         "name": "Orientation horizontale"
@@ -36,19 +62,51 @@
         "name": "Température cible"
       },
       "power_state": {
-        "name": "État d'alimentation"
+        "name": "État d'alimentation",
+        "state": {
+          "on": "Allumé",
+          "off": "Éteint"
+        }
       },
       "operating_mode": {
-        "name": "Mode de fonctionnement"
+        "name": "Mode de fonctionnement",
+        "state": {
+          "auto": "Auto",
+          "cool": "Froid",
+          "dry": "Déshumidification",
+          "fan_only": "Ventilation",
+          "heat": "Chaud"
+        }
       },
       "fan_speed": {
-        "name": "Vitesse du ventilateur"
+        "name": "Vitesse du ventilateur",
+        "state": {
+          "auto": "Auto",
+          "low": "Bas",
+          "medium": "Moyen",
+          "high": "Haut"
+        }
       },
       "horizontal_orientation": {
-        "name": "Orientation horizontale"
+        "name": "Orientation horizontale",
+        "state": {
+          "auto": "Auto",
+          "center": "Milieu",
+          "far_left": "Plus à gauche",
+          "left": "Gauche",
+          "right": "Droite",
+          "far_right": "Plus à droite"
+        }
       },
       "vertical_orientation": {
-        "name": "Orientation verticale"
+        "name": "Orientation verticale",
+        "state": {
+          "auto": "Auto",
+          "very_low": "Plus bas",
+          "low": "Bas",
+          "high": "Haut",
+          "very_high": "Plus haut"
+        }
       }
     },
     "switch": {
