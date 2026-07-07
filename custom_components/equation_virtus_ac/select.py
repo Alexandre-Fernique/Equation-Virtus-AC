@@ -104,20 +104,6 @@ class EquationVirtusOrientationSelect(
 
     _attr_has_entity_name = True
 
-    _HORIZONTAL_OPTION_ICONS = {
-        "far_left": "mdi:chevron-double-left",
-        "left": "mdi:chevron-left",
-        "center": "mdi:circle-small",
-        "right": "mdi:chevron-right",
-        "far_right": "mdi:chevron-double-right",
-    }
-    _VERTICAL_OPTION_ICONS = {
-        "very_high": "mdi:chevron-double-up",
-        "high": "mdi:chevron-up",
-        "low": "mdi:chevron-down",
-        "very_low": "mdi:chevron-double-down",
-    }
-
     def __init__(
         self,
         coordinator: EquationVirtusCoordinator,
@@ -156,21 +142,6 @@ class EquationVirtusOrientationSelect(
             return None
         return self.entity_description.from_enki.get(raw_value)
 
-    @property
-    def icon(self) -> str | None:
-        """Return an icon matching the currently selected orientation."""
-        option = self.current_option
-        if option == "auto":
-            return "mdi:autorenew"
-        if self.entity_description.axis == "horizontal":
-            return self._HORIZONTAL_OPTION_ICONS.get(
-                option,
-                self.entity_description.icon,
-            )
-        return self._VERTICAL_OPTION_ICONS.get(
-            option,
-            self.entity_description.icon,
-        )
 
     async def async_select_option(self, option: str) -> None:
         """Set selected orientation."""

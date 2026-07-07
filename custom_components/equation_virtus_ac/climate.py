@@ -149,19 +149,6 @@ class EquationVirtusClimate(
         "right": "NIV_4",
         "far_right": "NIV_5",
     }
-    _HORIZONTAL_OPTION_ICONS = {
-        "far_left": "mdi:chevron-double-left",
-        "left": "mdi:chevron-left",
-        "center": "mdi:circle-small",
-        "right": "mdi:chevron-right",
-        "far_right": "mdi:chevron-double-right",
-    }
-    _VERTICAL_OPTION_ICONS = {
-        "very_high": "mdi:chevron-double-up",
-        "high": "mdi:chevron-up",
-        "low": "mdi:chevron-down",
-        "very_low": "mdi:chevron-double-down",
-    }
 
     def __init__(
         self, coordinator: EquationVirtusCoordinator, device_id: str
@@ -241,29 +228,6 @@ class EquationVirtusClimate(
         if raw_mode is None:
             return None
         return self._enki_to_ha_horizontal_swing_mode.get(raw_mode)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, str]:
-        """Expose orientation icons for dashboards/templates."""
-        attrs: dict[str, str] = {}
-
-        if self.swing_mode == "auto":
-            attrs["swing_mode_icon"] = "mdi:autorenew"
-        elif self.swing_mode is not None:
-            attrs["swing_mode_icon"] = self._VERTICAL_OPTION_ICONS.get(
-                self.swing_mode,
-                "mdi:arrow-up-down",
-            )
-
-        if self.swing_horizontal_mode == "auto":
-            attrs["swing_horizontal_mode_icon"] = "mdi:autorenew"
-        elif self.swing_horizontal_mode is not None:
-            attrs["swing_horizontal_mode_icon"] = self._HORIZONTAL_OPTION_ICONS.get(
-                self.swing_horizontal_mode,
-                "mdi:arrow-left-right",
-            )
-
-        return attrs
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set HVAC mode."""
