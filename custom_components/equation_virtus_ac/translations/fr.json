@@ -1,0 +1,72 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Equation Virtus AC",
+        "description": "Connectez-vous à votre compte Enki.",
+        "data": {
+          "username": "E-mail",
+          "password": "Mot de passe"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter à Enki.",
+      "invalid_auth": "Identifiants Enki invalides.",
+      "unknown": "Erreur inattendue."
+    },
+    "abort": {
+      "already_configured": "Ce compte Enki est déjà configuré."
+    }
+  },
+  "entity": {
+    "select": {
+      "horizontal_orientation": {
+        "name": "Orientation horizontale"
+      },
+      "vertical_orientation": {
+        "name": "Orientation verticale"
+      }
+    },
+    "sensor": {
+      "current_temperature": {
+        "name": "Température actuelle"
+      },
+      "target_temperature": {
+        "name": "Température cible"
+      },
+      "power_state": {
+        "name": "État d'alimentation"
+      },
+      "operating_mode": {
+        "name": "Mode de fonctionnement"
+      },
+      "fan_speed": {
+        "name": "Vitesse du ventilateur"
+      },
+      "horizontal_orientation": {
+        "name": "Orientation horizontale"
+      },
+      "vertical_orientation": {
+        "name": "Orientation verticale"
+      }
+    },
+    "switch": {
+      "health": {
+        "name": "Bien-être"
+      },
+      "frost_protection": {
+        "name": "Protection antigel"
+      },
+      "quiet": {
+        "name": "Silencieux"
+      },
+      "sleep": {
+        "name": "Sommeil"
+      },
+      "self_clean": {
+        "name": "Auto-nettoyage"
+      }
+    }
+  }
+}

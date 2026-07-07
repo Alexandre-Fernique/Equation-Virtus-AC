@@ -5,8 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.climate import ClimateEntity, ClimateEntityFeature
-from homeassistant.components.climate.const import HVACMode
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.components.climate.const import (
+    FAN_AUTO,
+    FAN_HIGH,
+    FAN_LOW,
+    FAN_MEDIUM,
+    HVACMode,
+)
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -73,7 +78,7 @@ class EquationVirtusClimate(
         HVACMode.FAN_ONLY,
         HVACMode.AUTO,
     ]
-    _attr_fan_modes = ["LOW", "MEDIUM", "HIGH", "AUTO"]
+    _attr_fan_modes = [FAN_LOW, FAN_MEDIUM, FAN_HIGH, FAN_AUTO]
     _attr_swing_modes = ["NIV_1", "NIV_2", "NIV_3", "NIV_4", "NIV_5"]
 
     _hvac_to_enki = {
@@ -90,6 +95,18 @@ class EquationVirtusClimate(
         "FAN": HVACMode.FAN_ONLY,
         "FAN_ONLY": HVACMode.FAN_ONLY,
         "AUTO": HVACMode.AUTO,
+    }
+    _enki_to_ha_fan_mode = {
+        "LOW": FAN_LOW,
+        "MEDIUM": FAN_MEDIUM,
+        "HIGH": FAN_HIGH,
+        "AUTO": FAN_AUTO,
+    }
+    _ha_to_enki_fan_mode = {
+        FAN_LOW: "LOW",
+        FAN_MEDIUM: "MEDIUM",
+        FAN_HIGH: "HIGH",
+        FAN_AUTO: "AUTO",
     }
 
     def __init__(
@@ -150,7 +167,10 @@ class EquationVirtusClimate(
     @property
     def fan_mode(self) -> str | None:
         """Return fan mode."""
-        return parse_fan_speed(self._device)
+        raw_mode = parse_fan_speed(self._device)
+        if raw_mode is None:
+            return None
+        return self._enki_to_ha_fan_mode.get(raw_mode)
 
     @property
     def swing_mode(self) -> str | None:
@@ -199,8 +219,9 @@ class EquationVirtusClimate(
         """Set fan mode."""
         if fan_mode not in self.fan_modes:
             raise ValueError(f"Unsupported fan mode: {fan_mode}")
+        enki_fan_mode = self._ha_to_enki_fan_mode[fan_mode]
         try:
-            await self.coordinator.api.set_fan_speed(self._device, fan_mode)
+            await self.coordinator.api.set_fan_speed(self._device, enki_fan_mode)
         except Exception:
             LOGGER.exception("Failed to set Equation Virtus AC fan mode")
             raise

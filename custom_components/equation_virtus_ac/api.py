@@ -137,9 +137,9 @@ class EnkiApi:
         self._access_token: str | None = None
         self._token_type = "Bearer"
         self._expires_at = 0.0
-        self._state_endpoint: tuple[str, str] | None = None
-        self._power_endpoint: tuple[str, str] | None = None
-        self._ac_endpoint: tuple[str, str] | None = None
+        self._state_endpoint_by_node: dict[str, tuple[str, str]] = {}
+        self._power_endpoint_by_node: dict[str, tuple[str, str]] = {}
+        self._ac_endpoint_by_node: dict[str, tuple[str, str]] = {}
         self._failed_get_endpoints: set[tuple[str, str]] = set()
 
     async def connect(self) -> None:
@@ -340,9 +340,10 @@ class EnkiApi:
 
     async def get_airconditioner_state(self, home_id: str, node_id: str) -> dict[str, Any]:
         """Try known/candidate AC state endpoints."""
+        cached_endpoint = self._state_endpoint_by_node.get(node_id)
         probes = (
-            [self._state_endpoint]
-            if self._state_endpoint
+            [cached_endpoint]
+            if cached_endpoint
             else [
                 (path, api_key)
                 for path in self._state_paths(node_id)
@@ -365,7 +366,7 @@ class EnkiApi:
                 _redact(data),
             )
             if status == 200 and isinstance(data, dict):
-                self._state_endpoint = (path, api_key)
+                self._state_endpoint_by_node[node_id] = (path, api_key)
                 return data
             if status in {400, 401, 403, 404, 405}:
                 self._failed_get_endpoints.add((path, api_key))
@@ -389,7 +390,7 @@ class EnkiApi:
         ]
         await self._send_command(
             device,
-            self._power_endpoint,
+            self._power_endpoint_by_node.get(device.node_id),
             self._power_paths(device.node_id),
             payloads,
             "power",
@@ -465,12 +466,12 @@ class EnkiApi:
         """Send an AC-state command."""
         endpoint = await self._send_command(
             device,
-            self._ac_endpoint,
+            self._ac_endpoint_by_node.get(device.node_id),
             self._ac_paths(device.node_id),
             payloads,
             label,
         )
-        self._ac_endpoint = endpoint
+        self._ac_endpoint_by_node[device.node_id] = endpoint
 
     async def _send_command(
         self,
@@ -524,7 +525,7 @@ class EnkiApi:
                         self._key_label(api_key),
                     )
                     if label == "power":
-                        self._power_endpoint = (path, api_key)
+                        self._power_endpoint_by_node[device.node_id] = (path, api_key)
                     return (path, api_key)
                 await asyncio.sleep(0)
         raise EnkiApiError(f"No Enki endpoint accepted {label} command")
